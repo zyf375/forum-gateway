@@ -23,6 +23,7 @@ a.enter:hover{background:#1f5d4c;color:#fffefb}
 .more-label{font-size:10px;letter-spacing:2px;color:#a8a294;margin-bottom:10px}
 a.enter.ghost{margin-top:0;padding:8px 22px;font-size:14px;border-color:#d9d3c4;color:#5d5850}
 a.enter.ghost:hover{background:#f2efe6;border-color:#1f5d4c;color:#1f5d4c}
+.more-desc{color:#a8a294;font-size:11.5px;margin-top:10px;letter-spacing:.5px}
 </style>
 </head>
 <body>
@@ -33,8 +34,9 @@ a.enter.ghost:hover{background:#f2efe6;border-color:#1f5d4c;color:#1f5d4c}
   <div id="action"></div>
   <div class="meta" id="meta"></div>
   <div class="more">
-    <div class="more-label">其他服务</div>
-    <a class="enter ghost" href="./tickets/">工单中心 →</a>
+    <div class="more-label">关于</div>
+    <a class="enter ghost" href="./about/">812 班 · 第一个人工智能班 →</a>
+    <div class="more-desc">浙江省余姚市实验学校</div>
   </div>
 </div>
 <script>
@@ -48,7 +50,7 @@ a.enter.ghost:hover{background:#f2efe6;border-color:#1f5d4c;color:#1f5d4c}
   function setState(open, text) {
     stateEl.innerHTML = '<span class="dot ' + (open ? 'on' : 'off') + '"></span>' + text;
   }
-  // 鼠标悬停或触摸时暂停自动跳转，方便点击下方「工单中心」
+  // 鼠标悬停或触摸时暂停自动跳转，方便点击下方「关于」入口
   function hold() {
     if (left) return;
     left = true;
