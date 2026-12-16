@@ -61,10 +61,14 @@ a.enter.ghost:hover{background:#f2efe6;border-color:#1f5d4c;color:#1f5d4c}
     .then(function (r) { return r.json(); })
     .then(function (d) {
       if (d && d.open && d.url) {
-        setState(true, '服务器在线，1 秒后自动进入');
+        if (left) {
+          setState(true, '服务器在线，已暂停自动进入');
+        } else {
+          setState(true, '服务器在线，1 秒后自动进入');
+          timer = setTimeout(function () { if (!left) location.replace(d.url); }, 1200);
+        }
         actionEl.innerHTML = '<a class="enter" href="' + d.url + '">立即进入</a>';
         metaEl.textContent = '当前入口：' + d.url + '（更新于 ' + (d.updated || '') + '）';
-        timer = setTimeout(function () { if (!left) location.replace(d.url); }, 1200);
       } else {
         setState(false, '服务器已关闭');
         metaEl.textContent = '每日 21:00–23:00 开放' + (d && d.updated ? '　最近更新 ' + d.updated : '');
