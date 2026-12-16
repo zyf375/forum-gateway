@@ -1,1221 +1,206 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>工单中心 · 人工智能研究所</title>
-<meta name="description" content="人工智能研究所工单中心：登记、分派、跟踪与归档内部服务请求。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工单中心 · 青云论坛</title>
 <style>
-/* ===== 基础 ===== */
-:root{
-  --paper:#f6f5f1; --card:#fffefb; --line:#e3ded2; --line-soft:#eeebe2;
-  --ink:#2b2a26; --ink2:#5d5850; --muted:#8a8478;
-  --accent:#1f5d4c; --accent-dark:#174738; --accent-soft:#e9f0ec;
-  --p0:#b4423a; --p1:#c0762b; --p2:#456e8c; --p3:#8a8478;
-  --st-open:#c0762b; --st-doing:#456e8c; --st-done:#2f7d5f; --st-closed:#8a8478;
-  --r:8px;
-}
-*{box-sizing:border-box}
-html,body{margin:0}
-body{
-  background:var(--paper);color:var(--ink);
-  font:14px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
-  -webkit-font-smoothing:antialiased;
-}
-a{color:inherit;text-decoration:none}
-button,input,select,textarea{font:inherit;color:inherit}
-h1,h2,h3{font-family:Georgia,"Songti SC","SimSun",serif;font-weight:400;letter-spacing:.5px}
-::-webkit-scrollbar{width:10px;height:10px}
-::-webkit-scrollbar-thumb{background:#ddd7c9;border-radius:6px}
-
-/* ===== 顶栏 ===== */
-.topbar{
-  position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:16px;
-  padding:10px 22px;background:rgba(246,245,241,.94);
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  border-bottom:1px solid var(--line);
-}
-.brand{display:flex;align-items:center;gap:11px;min-width:0}
-.back{
-  width:30px;height:30px;flex:none;border:1px solid var(--line);border-radius:6px;
-  display:grid;place-items:center;color:var(--muted);font-size:14px;background:var(--card);
-}
-.back:hover{color:var(--accent);border-color:var(--accent)}
-.brand-title{font-family:Georgia,"Songti SC",serif;font-size:16.5px;color:var(--accent);line-height:1.25;letter-spacing:1px;white-space:nowrap}
-.brand-sub{font-size:10px;letter-spacing:1.5px;color:var(--muted);white-space:nowrap}
-.tabs{display:flex;gap:2px;margin-left:auto}
-.tab{padding:7px 13px;border-radius:6px;font-size:13px;color:var(--ink2)}
-.tab:hover{background:#efece3}
-.tab.on{background:var(--accent-soft);color:var(--accent)}
-.btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  padding:7px 14px;border:1px solid var(--line);background:var(--card);
-  border-radius:6px;cursor:pointer;font-size:13px;white-space:nowrap;transition:.15s;
-}
-.btn:hover{border-color:#cfc7b6;background:#fff}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fffefb}
-.btn.primary:hover{background:var(--accent-dark);border-color:var(--accent-dark)}
-.btn.sm{padding:4px 10px;font-size:12px}
-.btn.danger{color:var(--p0);border-color:#e2cdc9}
-.btn.danger:hover{background:#fdf3f2;border-color:#d8b3ad}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-
-main{max-width:1140px;margin:0 auto;padding:24px 22px 70px}
-.page-head{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:4px 0 18px}
-.page-head h1{font-size:24px;margin:0}
-.page-head .desc{font-size:12.5px;color:var(--muted)}
-.page-head .spacer{flex:1}
-
-/* ===== 卡片 ===== */
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
-.card h3{font-size:14px;margin:0 0 14px;color:var(--ink);display:flex;align-items:center;gap:8px}
-.card h3 .cap{font-size:11px;color:var(--muted);font-family:-apple-system,sans-serif;letter-spacing:0}
-
-/* ===== KPI ===== */
-.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 15px}
-.kpi .n{font-family:Georgia,serif;font-size:25px;line-height:1.15;display:block}
-.kpi .l{font-size:11.5px;color:var(--muted);display:block;margin-top:2px}
-.kpi.warn .n{color:var(--p0)}
-.kpi.blue .n{color:var(--p2)}
-.kpi.green .n{color:var(--st-done)}
-
-.ov-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;margin-top:14px}
-.ov-grid.two{grid-template-columns:1fr 1fr}
-
-/* 分布条 */
-.dist{display:flex;flex-direction:column;gap:7px;margin-top:2px}
-.dist-row{display:grid;grid-template-columns:64px 1fr 34px;gap:10px;align-items:center;font-size:12px}
-.dist-row .name{color:var(--ink2)}
-.dist-row .track{height:7px;background:var(--line-soft);border-radius:4px;overflow:hidden}
-.dist-row .fill{height:100%;border-radius:4px;display:block}
-.dist-row .val{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
-
-/* 趋势 */
-.trend{display:flex;align-items:flex-end;gap:8px;height:96px;margin-top:6px}
-.trend .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%}
-.trend .bar2{width:100%;max-width:26px;background:var(--accent-soft);border-radius:3px 3px 0 0;position:relative;min-height:3px}
-.trend .bar2 b{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;color:var(--accent);font-size:10.5px;font-weight:500;transform:translateY(-15px)}
-.trend .lb{font-size:10.5px;color:var(--muted)}
-
-/* 重点列表 */
-.mini{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-.mini li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line-soft);font-size:13px}
-.mini li:last-child{border-bottom:0}
-.mini .id{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--muted);flex:none}
-.mini .tt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mini .tt:hover{color:var(--accent)}
-
-/* ===== 筛选 ===== */
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.search{position:relative;flex:1;min-width:200px}
-.search input{
-  width:100%;padding:8px 12px 8px 32px;border:1px solid var(--line);border-radius:6px;
-  background:var(--card);outline:none;
-}
-.search input:focus{border-color:var(--accent)}
-.search .ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);display:flex;pointer-events:none}
-select.sel{
-  padding:8px 26px 8px 11px;border:1px solid var(--line);border-radius:6px;background:var(--card);
-  cursor:pointer;outline:none;appearance:none;
-  background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238a8478'/%3E%3C/svg%3E");
-  background-repeat:no-repeat;background-position:right 9px center;
-}
-select.sel:focus{border-color:var(--accent)}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.chip{
-  padding:4px 12px;border:1px solid var(--line);border-radius:20px;font-size:12.5px;
-  background:var(--card);cursor:pointer;color:var(--ink2);
-}
-.chip:hover{border-color:#cfc7b6}
-.chip.on{background:var(--accent);border-color:var(--accent);color:#fffefb}
-.chip .c{opacity:.65;margin-left:5px;font-size:11px}
-
-/* ===== 列表 ===== */
-.list-head,.row{
-  display:grid;grid-template-columns:86px minmax(0,1fr) 62px 80px 92px 86px;
-  gap:12px;align-items:center;
-}
-.list-head{
-  padding:11px 14px 9px;font-size:11px;color:var(--muted);letter-spacing:.5px;
-  background:#faf8f1;border-bottom:1px solid var(--line);
-}
-.list-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.list{display:flex;flex-direction:column}
-.row{
-  padding:12px 14px;border-bottom:1px solid var(--line-soft);background:transparent;
-  transition:background .12s;
-}
-.row:last-child{border-bottom:0}
-.row:hover{background:#fbfaf4}
-.row .id{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--muted)}
-.row .main{min-width:0;display:flex;flex-direction:column;gap:3px}
-.row .ttl{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row .sub{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row .sla{font-size:11.5px;color:var(--muted);text-align:right}
-.row .sla.late{color:var(--p0);font-weight:600}
-.row .who{font-size:12px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-
-.badge{
-  display:inline-flex;align-items:center;justify-content:center;padding:1px 7px;border-radius:4px;
-  font-size:11px;font-weight:600;letter-spacing:.3px;border:1px solid transparent;
-}
-.badge.P0{color:#fff;background:var(--p0)}
-.badge.P1{color:#fff;background:var(--p1)}
-.badge.P2{color:var(--p2);background:#e8eef4;border-color:#d5e1ea}
-.badge.P3{color:var(--p3);background:#f0eee7;border-color:#e3ded2}
-.pill{
-  display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:20px;
-  font-size:11.5px;border:1px solid;
-}
-.pill::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;flex:none}
-.pill.open{color:var(--st-open);border-color:#eedcc4;background:#fdf7ee}
-.pill.doing{color:var(--st-doing);border-color:#d8e2ea;background:#f2f6f9}
-.pill.done{color:var(--st-done);border-color:#d3e5da;background:#f0f7f3}
-.pill.closed{color:var(--st-closed);border-color:#e3ded2;background:#f5f3ec}
-
-.empty{
-  padding:54px 20px;text-align:center;color:var(--muted);font-size:13px;
-  border:1px dashed var(--line);border-radius:var(--r);background:var(--card);margin-top:8px;
-}
-.empty .big{font-family:Georgia,serif;font-size:16px;color:var(--ink2);display:block;margin-bottom:6px}
-.list .empty{border:0;border-radius:0;margin:0;background:transparent}
-
-/* ===== 详情 ===== */
-.crumb{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-bottom:14px}
-.crumb:hover{color:var(--accent)}
-.detail{display:grid;grid-template-columns:minmax(0,1fr) 306px;gap:16px;align-items:start}
-.dh{margin-bottom:14px}
-.dh-id{display:flex;align-items:center;gap:9px;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--muted)}
-.dh h1{font-size:22px;line-height:1.4;margin:8px 0 6px;word-break:break-word}
-.dh-meta{font-size:12px;color:var(--muted)}
-.body-text{font-size:13.5px;line-height:1.85;color:var(--ink2);word-break:break-word}
-.detail-side{position:sticky;top:70px;display:flex;flex-direction:column;gap:14px}
-.kv{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line-soft);font-size:12.5px}
-.kv:last-of-type{border-bottom:0}
-.kv .k{color:var(--muted);flex:none}
-.kv .v{text-align:right;min-width:0;word-break:break-all}
-.actions{display:flex;flex-direction:column;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line-soft)}
-.actions .btn{width:100%}
-.actions .row2{display:flex;gap:8px}
-.actions .row2 .btn{flex:1}
-
-/* 时间线 */
-.tl{list-style:none;margin:0;padding:0}
-.tl li{position:relative;padding:0 0 18px 22px;border-left:1px solid var(--line-soft);margin-left:5px}
-.tl li:last-child{border-left-color:transparent;padding-bottom:2px}
-.tl li::before{
-  content:"";position:absolute;left:-4.5px;top:5px;width:8px;height:8px;border-radius:50%;
-  background:var(--card);border:1.5px solid #c9c2b2;
-}
-.tl li.comment::before{border-color:var(--accent);background:var(--accent)}
-.tl .meta{font-size:11.5px;color:var(--muted);margin-bottom:3px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.tl .meta b{font-weight:600;color:var(--ink2)}
-.tl .txt{font-size:13px;color:var(--ink2);line-height:1.75;word-break:break-word}
-.tl .ev{font-size:12.5px;color:var(--muted)}
-.tl .ev b{color:var(--ink2);font-weight:600}
-
-.comment-box{margin-top:6px;border-top:1px solid var(--line-soft);padding-top:14px}
-.comment-box textarea{
-  width:100%;min-height:76px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;
-  background:#fff;resize:vertical;outline:none;line-height:1.7;
-}
-.comment-box textarea:focus{border-color:var(--accent)}
-.comment-box .foot{display:flex;gap:8px;align-items:center;margin-top:8px}
-.comment-box input{
-  width:130px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;outline:none;
-}
-.comment-box input:focus{border-color:var(--accent)}
-.comment-box .foot .spacer{flex:1}
-
-/* ===== 表单 ===== */
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.field{display:flex;flex-direction:column;gap:6px}
-.field.wide{grid-column:1/-1}
-.field label{font-size:12px;color:var(--muted)}
-.field .hint{font-size:11.5px;color:var(--muted)}
-.field input,.field select,.field textarea{
-  padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:#fff;outline:none;
-}
-.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
-.field textarea{min-height:132px;resize:vertical;line-height:1.75}
-.form-foot{display:flex;gap:10px;align-items:center;margin-top:18px;padding-top:16px;border-top:1px solid var(--line-soft)}
-.form-foot .spacer{flex:1}
-
-/* ===== 设置 ===== */
-.set-item{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px dashed var(--line-soft)}
-.set-item:last-child{border-bottom:0}
-.set-item .txt{flex:1;min-width:0}
-.set-item .t{font-size:13px;display:block}
-.set-item .d{font-size:11.5px;color:var(--muted);display:block;margin-top:2px}
-.gh-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.note{font-size:12px;color:var(--muted);line-height:1.7;background:#faf8f1;border:1px solid var(--line-soft);border-radius:6px;padding:10px 12px;margin-top:12px}
-code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#f2efe6;padding:1px 5px;border-radius:4px}
-
-footer{max-width:1140px;margin:0 auto;padding:0 22px 40px;font-size:11.5px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
-
-/* toast */
-#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
-.toast{
-  background:#2b2a26;color:#fffefb;padding:9px 18px;border-radius:20px;font-size:13px;
-  box-shadow:0 6px 20px rgba(0,0,0,.16);opacity:0;transition:.22s;
-}
-.toast.show{opacity:1;transform:none}
-.toast.err{background:var(--p0)}
-
-@media(max-width:1000px){
-  .kpis{grid-template-columns:repeat(3,1fr)}
-  .ov-grid,.ov-grid.two{grid-template-columns:1fr}
-  .detail{grid-template-columns:1fr}
-  .detail-side{position:static}
-}
-@media(max-width:760px){
-  .topbar{padding:9px 14px;gap:10px}
-  .brand-sub{display:none}
-  .tabs{order:3;width:100%;margin:0;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px}
-  .topbar{flex-wrap:wrap}
-  main{padding:18px 14px 60px}
-  .kpis{grid-template-columns:repeat(2,1fr)}
-  .list-head{display:none}
-  .row{grid-template-columns:auto 1fr auto;grid-template-areas:"id id sla" "main main main" "pri st who";gap:6px 10px;padding:13px 14px}
-  .row .id{grid-area:id}
-  .row .main{grid-area:main}
-  .row .pri{grid-area:pri;justify-self:start}
-  .row .st{grid-area:st;justify-self:start}
-  .row .who{grid-area:who;justify-self:end;font-size:11.5px;color:var(--muted)}
-  .row .sla{grid-area:sla}
-  .form-grid{grid-template-columns:1fr}
-  .gh-grid{grid-template-columns:1fr}
-  .dh h1{font-size:19px}
-  .page-head h1{font-size:20px}
-  .page-head .btn{display:none}
-}
+  :root{
+    --bg:#f4f6f9; --card:#fff; --line:#e5e8ee; --text:#1b1f26; --dim:#6b7280;
+    --accent:#2f6bed; --ok:#0f9d58; --warn:#d97706;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased; display:flex; align-items:center; justify-content:center;
+    min-height:100vh; padding:24px 18px;
+  }
+  .wrap{width:100%; max-width:520px}
+  .brand{display:flex; align-items:center; gap:10px; margin-bottom:18px}
+  .logo{
+    width:34px; height:34px; border-radius:10px; color:#fff; font-size:13px; font-weight:700;
+    background:linear-gradient(135deg,#2f6bed,#6c9bff); display:flex; align-items:center; justify-content:center;
+  }
+  .brand-txt strong{display:block; font-size:16px}
+  .brand-txt em{font-style:normal; font-size:12px; color:var(--dim)}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.05);
+    padding:22px 20px;
+  }
+  .state{display:flex; align-items:center; gap:8px; font-size:13px; color:var(--dim); margin-bottom:14px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#c3c9d4}
+  .dot.on{background:var(--ok); box-shadow:0 0 0 4px rgba(15,157,88,.14)}
+  .dot.off{background:var(--warn); box-shadow:0 0 0 4px rgba(217,119,6,.12)}
+  h1{font-size:19px; margin:0 0 8px; letter-spacing:-.2px}
+  p.sub{margin:0 0 18px; color:#4b5563; font-size:14px}
+  .addr{
+    display:flex; align-items:center; gap:8px; background:#f7f9fc; border:1px solid #e8edf5;
+    border-radius:10px; padding:11px 12px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:12.5px; color:#334155; word-break:break-all; margin-bottom:16px;
+  }
+  .addr span{flex:1 1 auto}
+  .addr button{
+    flex:0 0 auto; border:1px solid var(--line); background:#fff; color:#475467;
+    border-radius:7px; padding:3px 9px; font-size:12px; cursor:pointer; font-family:inherit;
+  }
+  .addr button:hover{background:#f1f4f9}
+  .go{
+    display:flex; align-items:center; justify-content:center; gap:8px; width:100%;
+    background:var(--accent); color:#fff; border:0; border-radius:10px; padding:13px 16px;
+    font-size:15px; font-weight:600; cursor:pointer; text-decoration:none; font-family:inherit;
+    transition:background .15s, transform .05s;
+  }
+  .go:hover{background:#2560d8}
+  .go:active{transform:translateY(1px)}
+  .go[aria-disabled="true"]{background:#c7d2e5; cursor:not-allowed}
+  .meta{margin-top:14px; font-size:12px; color:var(--dim); display:flex; flex-wrap:wrap; gap:6px 14px}
+  .meta a{color:var(--dim)}
+  .note{
+    margin-top:18px; padding-top:14px; border-top:1px dashed var(--line);
+    font-size:12.5px; color:var(--dim); line-height:1.7;
+  }
+  .note b{color:#475467; font-weight:600}
+  .tip{font-size:12px; color:var(--warn); margin-top:10px; display:none}
+  .tip.show{display:block}
 </style>
 </head>
 <body>
-
-<header class="topbar">
+<div class="wrap">
   <div class="brand">
-    <a class="back" href="../" title="返回入口页">←</a>
-    <div>
-      <div class="brand-title">工单中心</div>
-      <div class="brand-sub">人工智能研究所 · SERVICE DESK</div>
+    <span class="logo">TK</span>
+    <span class="brand-txt"><strong>工单中心</strong><em>青云论坛 · 后端已并入 Flask</em></span>
+  </div>
+
+  <div class="card">
+    <div class="state"><span class="dot" id="dot"></span><span id="state">正在读取论坛状态…</span></div>
+    <h1 id="title">正在连接论坛…</h1>
+    <p class="sub" id="sub">工单系统跑在论坛后端里，需要论坛在线才能使用。</p>
+
+    <div class="addr" id="addrBox" hidden>
+      <span id="addr">—</span>
+      <button type="button" id="copy">复制</button>
+    </div>
+
+    <a class="go" id="go" href="#" aria-disabled="true">进入工单中心 →</a>
+    <div class="tip" id="tip">当前不在开放时段，链接可能已失效。开放时间：每日 21:00–23:00。</div>
+
+    <div class="meta">
+      <span id="updated">—</span>
+      <a id="backup" href="#" hidden>备用地址</a>
+      <a href="../">返回入口页</a>
+    </div>
+
+    <div class="note">
+      <b>为什么不在 Pages 上直接跑？</b> 工单要写入数据库、要识别“谁提的、谁能处理”，
+      纯静态页面做不到。现在它是论坛的一个蓝图（<code>/tickets/</code>），共用论坛的登录态和 SQLite。
+      源码：<a href="https://github.com/zyf375/forum-tickets" target="_blank" rel="noopener">zyf375/forum-tickets</a>
     </div>
   </div>
-  <nav class="tabs">
-    <a class="tab" data-tab="overview" href="#/overview"><span>概览</span></a>
-    <a class="tab" data-tab="tickets" href="#/tickets"><span>工单</span></a>
-    <a class="tab" data-tab="settings" href="#/settings"><span>设置</span></a>
-  </nav>
-  <a class="btn primary" href="#/new"><span>＋ 新建工单</span></a>
-</header>
-
-<main id="app"></main>
-
-<footer>
-  <span>工单数据保存在本机浏览器（localStorage），换设备或清缓存不会自动同步。</span>
-  <span id="footStat"></span>
-</footer>
-
-<div id="toast"></div>
+</div>
 
 <script>
 (function () {
-  "use strict";
+  var auto = !/[?&]stay=1/.test(location.search);
+  var dot = document.getElementById('dot');
+  var stateText = document.getElementById('state');
+  var title = document.getElementById('title');
+  var sub = document.getElementById('sub');
+  var addrBox = document.getElementById('addrBox');
+  var addr = document.getElementById('addr');
+  var go = document.getElementById('go');
+  var tip = document.getElementById('tip');
+  var updated = document.getElementById('updated');
+  var backup = document.getElementById('backup');
+  var copyBtn = document.getElementById('copy');
 
-  /* ========== 常量 ========== */
-  var KEY = "ailab.tickets.v1";
-  var CFGKEY = "ailab.ticket.cfg.v1";
-  var H = 3600e3, D = 86400e3;
+  var target = '';
+  var timer = null;
+  var paused = false;
 
-  var PRIO = {
-    P0: { label: "P0 紧急", sla: 2,  color: "var(--p0)" },
-    P1: { label: "P1 高",   sla: 8,  color: "var(--p1)" },
-    P2: { label: "P2 中",   sla: 24, color: "var(--p2)" },
-    P3: { label: "P3 低",   sla: 72, color: "var(--p3)" }
-  };
-  var STATUS = {
-    open:   { label: "待处理", cls: "open" },
-    doing:  { label: "处理中", cls: "doing" },
-    done:   { label: "已解决", cls: "done" },
-    closed: { label: "已关闭", cls: "closed" }
-  };
-  var CATS = ["账号权限", "服务器/部署", "网络/隧道", "代码/构建", "数据/标注", "其他"];
-
-  /* ========== 状态 ========== */
-  var db = { seq: 0, tickets: [] };
-  var cfg = { name: "", github: { owner: "zyf375", repo: "forum-gateway", token: "" } };
-  var filters = { q: "", status: "all", prio: "all", cat: "all", sort: "updated" };
-
-  var app = document.getElementById("app");
-  var toastWrap = document.getElementById("toast");
-
-  /* ========== 工具 ========== */
-  function esc(s) {
-    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-    });
+  function stopAuto() {
+    if (timer) { clearTimeout(timer); timer = null; }
+    paused = true;
+    if (target) stateText.textContent = '论坛在线，已暂停自动进入';
   }
-  function nl2br(s) { return esc(s).replace(/\n/g, "<br>"); }
-  function pad(n, w) { var s = String(n); while (s.length < w) s = "0" + s; return s; }
-  function fmtDate(ts) {
-    var d = new Date(ts);
-    return (d.getMonth() + 1) + "月" + d.getDate() + "日 " + pad(d.getHours(), 2) + ":" + pad(d.getMinutes(), 2);
-  }
-  function fmtFull(ts) {
-    var d = new Date(ts);
-    return d.getFullYear() + "-" + pad(d.getMonth() + 1, 2) + "-" + pad(d.getDate(), 2) + " " + pad(d.getHours(), 2) + ":" + pad(d.getMinutes(), 2);
-  }
-  function rel(ts) {
-    var d = Date.now() - ts;
-    if (d < 0) return "刚刚";
-    if (d < 60e3) return "刚刚";
-    if (d < H) return Math.floor(d / 60e3) + " 分钟前";
-    if (d < D) return Math.floor(d / H) + " 小时前";
-    if (d < 7 * D) return Math.floor(d / D) + " 天前";
-    return fmtDate(ts);
-  }
-  function durText(ms) {
-    var h = ms / H;
-    if (h < 1) return Math.max(1, Math.round(ms / 60e3)) + " 分钟";
-    if (h < 48) return (Math.round(h * 10) / 10) + " 小时";
-    return Math.round(h / 24) + " 天";
-  }
-  function toast(msg, isErr) {
-    var el = document.createElement("div");
-    el.className = "toast" + (isErr ? " err" : "");
-    el.textContent = msg;
-    toastWrap.appendChild(el);
-    setTimeout(function () { el.classList.add("show"); }, 10);
-    setTimeout(function () {
-      el.classList.remove("show");
-      setTimeout(function () { el.remove(); }, 260);
-    }, 2400);
-  }
-
-  /* ========== 存储 ========== */
-  function normalizeTicket(t) {
-    if (!t || !t.id) return null;
-    if (!Array.isArray(t.log)) t.log = [];
-    if (!Array.isArray(t.tags)) t.tags = [];
-    t.createdAt = +t.createdAt || Date.now();
-    t.updatedAt = +t.updatedAt || t.createdAt;
-    if (!STATUS[t.status]) t.status = "open";
-    if (!PRIO[t.priority]) t.priority = "P2";
-    if (!t.dueAt) t.dueAt = t.createdAt + PRIO[t.priority].sla * H;
-    return t;
-  }
-  function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast("本地保存失败：" + e.message, true); }
-  }
-  function saveCfg() {
-    try { localStorage.setItem(CFGKEY, JSON.stringify(cfg)); } catch (e) {}
-  }
-  function load() {
-    try {
-      var raw = localStorage.getItem(KEY);
-      if (raw) {
-        var o = JSON.parse(raw);
-        if (o && Array.isArray(o.tickets)) {
-          db = { seq: o.seq || o.tickets.length, tickets: o.tickets.map(normalizeTicket).filter(Boolean) };
-        }
-      }
-      var c = localStorage.getItem(CFGKEY);
-      if (c) {
-        var co = JSON.parse(c);
-        if (co) {
-          cfg.name = co.name || "";
-          if (co.github) cfg.github = Object.assign(cfg.github, co.github);
-        }
-      }
-    } catch (e) {}
-  }
-
-  /* ========== 工单模型 ========== */
-  function createTicket(data) {
-    db.seq += 1;
-    var now = Date.now();
-    var p = PRIO[data.priority] ? data.priority : "P2";
-    var t = {
-      num: db.seq,
-      id: "TK-" + pad(db.seq, 4),
-      title: data.title,
-      body: data.body || "",
-      category: data.category || "其他",
-      priority: p,
-      status: "open",
-      reporter: data.reporter || "匿名",
-      assignee: data.assignee || "",
-      tags: data.tags || [],
-      createdAt: now,
-      updatedAt: now,
-      dueAt: now + PRIO[p].sla * H,
-      resolvedAt: 0,
-      closedAt: 0,
-      issue: null,
-      log: [{ at: now, type: "event", author: data.reporter || "匿名", text: "创建工单" }]
-    };
-    db.tickets.unshift(t);
-    save();
-    return t;
-  }
-  function findTicket(id) {
-    for (var i = 0; i < db.tickets.length; i++) if (db.tickets[i].id === id) return db.tickets[i];
-    return null;
-  }
-  function logEvent(t, author, text) {
-    t.log.push({ at: Date.now(), type: "event", author: author, text: text });
-    t.updatedAt = Date.now();
-  }
-  function setStatus(t, next, author) {
-    if (!STATUS[next] || t.status === next) return;
-    var from = STATUS[t.status].label;
-    t.status = next;
-    if (next === "done") t.resolvedAt = Date.now();
-    if (next === "closed") { t.closedAt = Date.now(); if (!t.resolvedAt) t.resolvedAt = Date.now(); }
-    if (next === "open" || next === "doing") { t.resolvedAt = 0; t.closedAt = 0; }
-    logEvent(t, author, "状态 " + from + " → " + STATUS[next].label);
-    save();
-  }
-  function setAssignee(t, name, author) {
-    var from = t.assignee || "未分配";
-    var to = name || "未分配";
-    if (from === to) return;
-    t.assignee = name || "";
-    logEvent(t, author, "负责人 " + from + " → " + to);
-    save();
-  }
-  function setPriority(t, p, author) {
-    if (!PRIO[p] || t.priority === p) return;
-    var from = t.priority;
-    t.priority = p;
-    t.dueAt = t.createdAt + PRIO[p].sla * H;
-    logEvent(t, author, "优先级 " + from + " → " + p + "（SLA 重置为 " + PRIO[p].sla + " 小时）");
-    save();
-  }
-  function myName() { return cfg.name || "我"; }
-  function isLate(t) {
-    return (t.status === "open" || t.status === "doing") && Date.now() > t.dueAt;
-  }
-  function slaCell(t) {
-    if (t.status === "done" || t.status === "closed") {
-      var end = t.resolvedAt || t.updatedAt;
-      var ok = end <= t.dueAt;
-      return { text: ok ? "按时完成" : "超时完成", late: !ok };
-    }
-    var left = t.dueAt - Date.now();
-    if (left < 0) return { text: "逾期 " + durText(-left), late: true };
-    return { text: "剩余 " + durText(left), late: false };
-  }
-
-  /* ========== 示例数据 ========== */
-  function seed() {
-    db.tickets = []; db.seq = 0;
-    var now = Date.now();
-
-    function mk(o) {
-      db.seq += 1;
-      var t = {
-        num: db.seq,
-        id: "TK-" + pad(db.seq, 4),
-        title: o.title, body: o.body, category: o.category,
-        priority: o.priority, status: o.status,
-        reporter: o.reporter, assignee: o.assignee || "",
-        tags: o.tags || [],
-        createdAt: now - o.age, updatedAt: now - o.age + (o.act || 0),
-        dueAt: now - o.age + PRIO[o.priority].sla * H,
-        resolvedAt: 0, closedAt: 0, issue: null,
-        log: [{ at: now - o.age, type: "event", author: o.reporter, text: "创建工单" }].concat(o.log || [])
-      };
-      if (t.status === "done" || t.status === "closed") {
-        t.resolvedAt = now - o.age + (o.resolvedIn || 3 * H);
-        if (t.status === "closed") t.closedAt = t.resolvedAt + 2 * H;
-      }
-      db.tickets.push(t);
-    }
-
-    mk({
-      title: "申请开通判题机 SSH 账号（用于 CSP 模拟赛搭建）",
-      body: "需要在 10.8.2.31 上开一个普通用户账号，用于部署本周六模拟赛的题目包。\n\n用途：上传题面、配置 testlib、跑一遍全量数据校验。\n期望权限：仅 home 目录 + 指定数据目录读写，不需要 sudo。",
-      category: "账号权限", priority: "P1", status: "done",
-      reporter: "林知远", assignee: "运维组", tags: ["ssh", "模拟赛"],
-      age: 5 * D, act: 0, resolvedIn: 5 * H,
-      log: [
-        { at: now - 5 * D + 40 * 60000, type: "comment", author: "运维组", text: "收到，先确认一下你要挂载的数据目录具体路径。" },
-        { at: now - 5 * D + 90 * 60000, type: "comment", author: "林知远", text: "/data/csp-mock/2026s，只读就够。" },
-        { at: now - 5 * D + 5 * H, type: "event", author: "运维组", text: "状态 待处理 → 已解决" }
-      ]
-    });
-
-    mk({
-      title: "论坛隧道地址每天掉线，需要重新手动更新 latest.json",
-      body: "cloudflared 的 quick tunnel 每次重启域名都会变，现在每天 21:00 开服前都要手动改一次 latest.json 并 commit，容易忘记。\n\n想做成自动的：容器启动后把新地址写回仓库，或者用一个固定域名。",
-      category: "网络/隧道", priority: "P1", status: "doing",
-      reporter: "周予安", assignee: "林知远", tags: ["cloudflared", "自动化"],
-      age: 2 * D, act: -3 * H,
-      log: [
-        { at: now - 2 * D + 30 * 60000, type: "comment", author: "林知远", text: "先看 named tunnel + 自有域名这条路线，比 quick tunnel 稳。" },
-        { at: now - 2 * D + 35 * 60000, type: "event", author: "林知远", text: "负责人 未分配 → 林知远" },
-        { at: now - 3 * H, type: "event", author: "林知远", text: "状态 待处理 → 处理中" }
-      ]
-    });
-
-    mk({
-      title: "OJ 提交后一直显示 Judging，判题机队列没有消费",
-      body: "今天下午开始，所有提交都卡在 Judging。查看 judge 容器日志，发现 worker 进程在 14:20 之后没有新输出，重启容器后恢复，但半小时后又卡住。\n\n怀疑是内存泄漏或者 Redis 连接没有释放。",
-      category: "服务器/部署", priority: "P0", status: "doing",
-      reporter: "陈叙", assignee: "运维组", tags: ["judge", "线上故障"],
-      age: 9 * H, act: -2 * H,
-      log: [
-        { at: now - 9 * H + 20 * 60000, type: "comment", author: "运维组", text: "已加临时监控，每 5 分钟探一次队列长度，超过 20 先重启止血。" },
-        { at: now - 8 * H, type: "event", author: "运维组", text: "状态 待处理 → 处理中" }
-      ]
-    });
-
-    mk({
-      title: "训练数据标注规范 v2 里「实体边界」标注口径前后不一致",
-      body: "第 3 节写的是「包含冠词」，第 6 节的示例又把冠词排除在外，标注同学按不同章节做出的结果对不上。\n\n希望统一口径并给出 10 条正反例。",
-      category: "数据/标注", priority: "P2", status: "open",
-      reporter: "沈一", assignee: "", tags: ["标注规范"],
-      age: 26 * H, act: 0,
-      log: []
-    });
-
-    mk({
-      title: "GitHub Actions 构建前端时 node 版本与 lockfile 不匹配",
-      body: "workflow 里写的是 node 18，本地是 20，npm ci 报 lockfileVersion 不兼容，构建直接失败。\n\n建议统一到 20，并在 package.json 里加 engines 字段。",
-      category: "代码/构建", priority: "P2", status: "open",
-      reporter: "许澈", assignee: "许澈", tags: ["ci", "前端"],
-      age: 4 * H, act: 0,
-      log: []
-    });
-
-    mk({
-      title: "研究所公共网盘空间不足，能否清理 2025 年的比赛录像",
-      body: "网盘剩余空间不到 3 GB，上传新的训练集时失败。2025 年的比赛录像大约 60 GB，是否可以归档到冷存储后删除？",
-      category: "其他", priority: "P3", status: "closed",
-      reporter: "顾南", assignee: "运维组", tags: ["存储"],
-      age: 12 * D, act: 0, resolvedIn: 20 * H,
-      log: [
-        { at: now - 11 * D, type: "event", author: "运维组", text: "状态 待处理 → 已解决" },
-        { at: now - 11 * D + 2 * H, type: "event", author: "运维组", text: "状态 已解决 → 已关闭" }
-      ]
-    });
-
-    save();
-  }
-
-  /* ========== 统计 ========== */
-  function stats() {
-    var now = Date.now();
-    var s = { total: db.tickets.length, open: 0, doing: 0, done: 0, closed: 0, late: 0, week: 0, resolvedSum: 0, resolvedCnt: 0 };
-    var prio = { P0: 0, P1: 0, P2: 0, P3: 0 };
-    var cats = {};
-    db.tickets.forEach(function (t) {
-      if (s[t.status] != null) s[t.status] += 1;
-      if (isLate(t)) s.late += 1;
-      if (now - t.createdAt < 7 * D) s.week += 1;
-      if (prio[t.priority] != null) prio[t.priority] += 1;
-      cats[t.category] = (cats[t.category] || 0) + 1;
-      if (t.resolvedAt && t.resolvedAt > t.createdAt) { s.resolvedSum += t.resolvedAt - t.createdAt; s.resolvedCnt += 1; }
-    });
-    s.prio = prio; s.cats = cats;
-    s.avg = s.resolvedCnt ? s.resolvedSum / s.resolvedCnt : 0;
-    return s;
-  }
-
-  /* ========== 视图：概览 ========== */
-  function viewOverview() {
-    var s = stats();
-    var now = Date.now();
-    var prioTotal = Math.max(1, s.total);
-
-    var prioRows = ["P0", "P1", "P2", "P3"].map(function (p) {
-      var n = s.prio[p];
-      return '<div class="dist-row"><span class="name">' + PRIO[p].label + '</span>' +
-        '<span class="track"><span class="fill" style="width:' + (n / prioTotal * 100) + '%;background:' + PRIO[p].color + '"></span></span>' +
-        '<span class="val">' + n + '</span></div>';
-    }).join("");
-
-    var catKeys = Object.keys(s.cats).sort(function (a, b) { return s.cats[b] - s.cats[a]; }).slice(0, 6);
-    var catTotal = Math.max(1, catKeys.reduce(function (a, k) { return a + s.cats[k]; }, 0));
-    var catRows = catKeys.length ? catKeys.map(function (k) {
-      return '<div class="dist-row"><span class="name" title="' + esc(k) + '">' + esc(k) + '</span>' +
-        '<span class="track"><span class="fill" style="width:' + (s.cats[k] / catTotal * 100) + '%;background:#a8bdb2"></span></span>' +
-        '<span class="val">' + s.cats[k] + '</span></div>';
-    }).join("") : '<div class="empty" style="padding:24px">暂无数据</div>';
-
-    // 近 7 天新增
-    var days = [];
-    for (var i = 6; i >= 0; i--) {
-      var start = new Date(); start.setHours(0, 0, 0, 0);
-      var dayStart = start.getTime() - i * D;
-      var cnt = db.tickets.filter(function (t) { return t.createdAt >= dayStart && t.createdAt < dayStart + D; }).length;
-      days.push({ lb: (new Date(dayStart).getMonth() + 1) + "/" + new Date(dayStart).getDate(), n: cnt });
-    }
-    var maxDay = Math.max(1, Math.max.apply(null, days.map(function (d) { return d.n; })));
-    var trend = days.map(function (d) {
-      return '<div class="col"><div class="bar2" style="height:' + Math.max(4, d.n / maxDay * 78) + '%;background:' + (d.n ? "#cfe0d7" : "#f0eee7") + '"><b>' + (d.n || "") + '</b></div><span class="lb">' + d.lb + '</span></div>';
-    }).join("");
-
-    var pending = db.tickets.filter(function (t) { return t.status === "open" || t.status === "doing"; })
-      .sort(function (a, b) {
-        var wa = a.priority.charCodeAt(1), wb = b.priority.charCodeAt(1);
-        if (wa !== wb) return wa - wb;
-        return a.dueAt - b.dueAt;
-      }).slice(0, 5);
-
-    var pendingHtml = pending.length ? pending.map(function (t) {
-      var sla = slaCell(t);
-      return '<li><span class="id">' + t.id + '</span>' +
-        '<a class="tt" href="#/ticket/' + t.id + '">' + esc(t.title) + '</a>' +
-        '<span class="badge ' + t.priority + '">' + t.priority + '</span>' +
-        '<span class="sla' + (sla.late ? " late" : "") + '" style="font-size:11.5px;' + (sla.late ? "color:var(--p0)" : "color:var(--muted)") + '">' + sla.text + '</span></li>';
-    }).join("") : '<div class="empty" style="padding:26px">没有待处理的工单</div>';
-
-    return '' +
-    '<div class="page-head"><h1>概览</h1><span class="desc">' + fmtDate(now) + ' · 共 ' + s.total + ' 张工单</span></div>' +
-    '<div class="kpis">' +
-      '<div class="kpi"><span class="n">' + s.total + '</span><span class="l">工单总数</span></div>' +
-      '<div class="kpi"><span class="n">' + s.open + '</span><span class="l">待处理</span></div>' +
-      '<div class="kpi blue"><span class="n">' + s.doing + '</span><span class="l">处理中</span></div>' +
-      '<div class="kpi warn"><span class="n">' + s.late + '</span><span class="l">已逾期</span></div>' +
-      '<div class="kpi green"><span class="n">' + (s.done + s.closed) + '</span><span class="l">已解决/关闭</span></div>' +
-      '<div class="kpi"><span class="n">' + (s.avg ? durText(s.avg) : "—") + '</span><span class="l">平均解决时长</span></div>' +
-    '</div>' +
-    '<div class="ov-grid">' +
-      '<div class="card"><h3>待处理重点 <span class="cap">按优先级与截止时间排序</span></h3><ul class="mini">' + pendingHtml + '</ul></div>' +
-      '<div class="card"><h3>本周新增 <span class="cap">近 7 天</span></h3><div class="trend">' + trend + '</div>' +
-        '<div class="dist" style="margin-top:16px;border-top:1px solid var(--line-soft);padding-top:14px">' + prioRows + '</div></div>' +
-    '</div>' +
-    '<div class="ov-grid two">' +
-      '<div class="card"><h3>分类分布 <span class="cap">Top 6</span></h3><div class="dist">' + catRows + '</div></div>' +
-      '<div class="card"><h3>最近动态</h3>' + recentLog() + '</div>' +
-    '</div>';
-  }
-
-  function recentLog() {
-    var items = [];
-    db.tickets.forEach(function (t) {
-      (t.log || []).forEach(function (e) { items.push({ t: t, e: e }); });
-    });
-    items.sort(function (a, b) { return b.e.at - a.e.at; });
-    items = items.slice(0, 6);
-    if (!items.length) return '<div class="empty" style="padding:26px">还没有动态</div>';
-    return '<ul class="mini">' + items.map(function (it) {
-      return '<li><span class="id">' + it.t.id + '</span>' +
-        '<a class="tt" href="#/ticket/' + it.t.id + '">' + esc(it.e.text) + '</a>' +
-        '<span style="font-size:11px;color:var(--muted);flex:none">' + rel(it.e.at) + '</span></li>';
-    }).join("") + '</ul>';
-  }
-
-  /* ========== 视图：列表 ========== */
-  function filtered() {
-    var q = filters.q.trim().toLowerCase();
-    var out = db.tickets.filter(function (t) {
-      if (filters.status !== "all" && t.status !== filters.status) return false;
-      if (filters.prio !== "all" && t.priority !== filters.prio) return false;
-      if (filters.cat !== "all" && t.category !== filters.cat) return false;
-      if (q) {
-        var hay = (t.id + " " + t.title + " " + t.body + " " + t.reporter + " " + t.assignee + " " + (t.tags || []).join(" ")).toLowerCase();
-        if (hay.indexOf(q) < 0) return false;
-      }
-      return true;
-    });
-    var order = { P0: 0, P1: 1, P2: 2, P3: 3 };
-    out.sort(function (a, b) {
-      if (filters.sort === "priority") return order[a.priority] - order[b.priority] || b.updatedAt - a.updatedAt;
-      if (filters.sort === "due") return a.dueAt - b.dueAt;
-      if (filters.sort === "created") return b.createdAt - a.createdAt;
-      return b.updatedAt - a.updatedAt;
-    });
-    return out;
-  }
-
-  function viewTickets() {
-    var s = stats();
-    var counts = { all: s.total, open: s.open, doing: s.doing, done: s.done, closed: s.closed };
-    var chips = [["all", "全部"], ["open", "待处理"], ["doing", "处理中"], ["done", "已解决"], ["closed", "已关闭"]].map(function (c) {
-      return '<button class="chip' + (filters.status === c[0] ? " on" : "") + '" data-act="fstatus" data-val="' + c[0] + '"><span>' + c[1] + '</span><span class="c">' + counts[c[0]] + '</span></button>';
-    }).join("");
-
-    var opts = function (arr, cur) {
-      return arr.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (cur === o[0] ? " selected" : "") + '>' + esc(o[1]) + '</option>'; }).join("");
-    };
-    var prioOpts = opts([["all", "全部优先级"]].concat(Object.keys(PRIO).map(function (k) { return [k, PRIO[k].label]; })), filters.prio);
-    var catOpts = opts([["all", "全部分类"]].concat(CATS.map(function (c) { return [c, c]; })), filters.cat);
-    var sortOpts = opts([["updated", "按更新时间"], ["created", "按创建时间"], ["priority", "按优先级"], ["due", "按截止时间"]], filters.sort);
-
-    return '' +
-    '<div class="page-head"><h1>工单</h1><span class="desc">共 ' + s.total + ' 张</span><span class="spacer"></span>' +
-      '<a class="btn" href="#/new"><span>＋ 新建</span></a></div>' +
-    '<div class="toolbar">' +
-      '<div class="search"><span class="ico"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6L14 14" stroke-linecap="round"/></svg></span><input id="q" type="search" placeholder="搜索编号、标题、提交人、标签" value="' + esc(filters.q) + '"></div>' +
-      '<select class="sel" id="fPrio">' + prioOpts + '</select>' +
-      '<select class="sel" id="fCat">' + catOpts + '</select>' +
-      '<select class="sel" id="fSort">' + sortOpts + '</select>' +
-    '</div>' +
-    '<div class="chips" id="chips">' + chips + '</div>' +
-    '<div class="list-card">' +
-      '<div class="list-head"><span>编号</span><span>标题</span><span>优先级</span><span>状态</span><span>负责人</span><span style="text-align:right">SLA</span></div>' +
-      '<div class="list" id="ticketList">' + rowsHtml() + '</div>' +
-    '</div>';
-  }
-
-  function rowsHtml() {
-    var arr = filtered();
-    if (!arr.length) {
-      return '<div class="empty"><span class="big">没有匹配的工单</span>调整筛选条件，或者新建一张。</div>';
-    }
-    return arr.map(function (t) {
-      var sla = slaCell(t);
-      var sub = [t.reporter, t.category].concat((t.tags || []).slice(0, 2).map(function (x) { return "#" + x; })).join(" · ");
-      return '<a class="row" href="#/ticket/' + t.id + '">' +
-        '<span class="id">' + t.id + '</span>' +
-        '<span class="main"><span class="ttl">' + esc(t.title) + '</span><span class="sub">' + esc(sub) + '</span></span>' +
-        '<span class="pri"><span class="badge ' + t.priority + '">' + t.priority + '</span></span>' +
-        '<span class="st"><span class="pill ' + STATUS[t.status].cls + '">' + STATUS[t.status].label + '</span></span>' +
-        '<span class="who">' + esc(t.assignee || "未分配") + '</span>' +
-        '<span class="sla' + (sla.late ? " late" : "") + '">' + sla.text + '</span>' +
-      '</a>';
-    }).join("");
-  }
-
-  function refreshList() {
-    var node = document.getElementById("ticketList");
-    if (node) node.innerHTML = rowsHtml();
-  }
-
-  /* ========== 视图：详情 ========== */
-  function viewDetail(id) {
-    var t = findTicket(id);
-    if (!t) {
-      return '<div class="empty"><span class="big">工单不存在</span>可能已被删除，<a href="#/tickets" style="color:var(--accent)">返回列表</a>。</div>';
-    }
-    var sla = slaCell(t);
-    var prioOpts = Object.keys(PRIO).map(function (k) {
-      return '<option value="' + k + '"' + (t.priority === k ? " selected" : "") + '>' + PRIO[k].label + '（SLA ' + PRIO[k].sla + 'h）</option>';
-    }).join("");
-
-    var names = {};
-    db.tickets.forEach(function (x) { if (x.assignee) names[x.assignee] = 1; if (x.reporter) names[x.reporter] = 1; });
-    var nameList = Object.keys(names).map(function (n) { return '<option value="' + esc(n) + '">'; }).join("");
-
-    var acts = [];
-    if (t.status === "open") {
-      acts.push('<button class="btn primary" data-act="status" data-id="' + t.id + '" data-val="doing"><span>开始处理</span></button>');
-      acts.push('<button class="btn" data-act="status" data-id="' + t.id + '" data-val="done"><span>标记已解决</span></button>');
-    } else if (t.status === "doing") {
-      acts.push('<button class="btn primary" data-act="status" data-id="' + t.id + '" data-val="done"><span>标记已解决</span></button>');
-      acts.push('<button class="btn" data-act="status" data-id="' + t.id + '" data-val="open"><span>退回待处理</span></button>');
-    } else if (t.status === "done") {
-      acts.push('<button class="btn primary" data-act="status" data-id="' + t.id + '" data-val="closed"><span>关闭工单</span></button>');
-      acts.push('<button class="btn" data-act="status" data-id="' + t.id + '" data-val="open"><span>重新打开</span></button>');
-    } else {
-      acts.push('<button class="btn primary" data-act="status" data-id="' + t.id + '" data-val="open"><span>重新打开</span></button>');
-    }
-
-    var logHtml = (t.log || []).slice().sort(function (a, b) { return a.at - b.at; }).map(function (e) {
-      if (e.type === "comment") {
-        return '<li class="comment"><div class="meta"><b>' + esc(e.author) + '</b><span>' + fmtFull(e.at) + '</span></div>' +
-          '<div class="txt">' + nl2br(e.text) + '</div></li>';
-      }
-      return '<li><div class="meta"><span>' + fmtFull(e.at) + '</span></div><div class="ev"><b>' + esc(e.author) + '</b> ' + esc(e.text) + '</div></li>';
-    }).join("");
-
-    var ghRow = t.issue
-      ? '<a class="v" href="' + esc(t.issue.url) + '" target="_blank" rel="noopener" style="color:var(--accent)">#' + t.issue.number + ' ↗</a>'
-      : '<span class="v" style="color:var(--muted)">未推送</span>';
-
-    return '' +
-    '<a class="crumb" href="#/tickets"><span>←</span><span>返回工单列表</span></a>' +
-    '<div class="detail">' +
-      '<div>' +
-        '<div class="dh">' +
-          '<div class="dh-id"><span>' + t.id + '</span><span class="pill ' + STATUS[t.status].cls + '">' + STATUS[t.status].label + '</span>' +
-            '<span class="badge ' + t.priority + '">' + t.priority + '</span>' +
-            (sla.late ? '<span style="color:var(--p0);font-size:11.5px">' + sla.text + '</span>' : '') + '</div>' +
-          '<h1>' + esc(t.title) + '</h1>' +
-          '<div class="dh-meta">由 ' + esc(t.reporter) + ' 提交 · ' + fmtFull(t.createdAt) + ' · ' + esc(t.category) + '</div>' +
-        '</div>' +
-        '<div class="card"><h3>问题描述</h3><div class="body-text">' + (t.body ? nl2br(t.body) : '<span style="color:var(--muted)">（没有填写描述）</span>') + '</div></div>' +
-        '<div class="card" style="margin-top:14px"><h3>处理记录 <span class="cap">' + (t.log || []).length + ' 条</span></h3>' +
-          '<ul class="tl">' + logHtml + '</ul>' +
-          '<form class="comment-box" id="commentForm" data-id="' + t.id + '">' +
-            '<textarea name="text" placeholder="补充处理进展、复现步骤或结论…" required></textarea>' +
-            '<div class="foot"><input name="author" placeholder="署名" value="' + esc(myName()) + '"><span class="spacer"></span>' +
-            '<button class="btn primary" type="submit"><span>添加记录</span></button></div>' +
-          '</form>' +
-        '</div>' +
-      '</div>' +
-      '<aside class="detail-side">' +
-        '<div class="card">' +
-          '<h3>工单信息</h3>' +
-          '<div class="kv"><span class="k">状态</span><span class="v"><span class="pill ' + STATUS[t.status].cls + '">' + STATUS[t.status].label + '</span></span></div>' +
-          '<div class="kv"><span class="k">优先级</span><span class="v"><select class="sel" id="prioSel" data-id="' + t.id + '" style="padding:4px 24px 4px 8px;font-size:12px">' + prioOpts + '</select></span></div>' +
-          '<div class="kv"><span class="k">负责人</span><span class="v"><input id="assignInput" data-id="' + t.id + '" list="nameList" value="' + esc(t.assignee) + '" placeholder="未分配" style="width:130px;padding:4px 8px;border:1px solid var(--line);border-radius:5px;font-size:12px;text-align:right;background:#fff"></span></div>' +
-          '<datalist id="nameList">' + nameList + '</datalist>' +
-          '<div class="kv"><span class="k">分类</span><span class="v">' + esc(t.category) + '</span></div>' +
-          '<div class="kv"><span class="k">截止</span><span class="v">' + fmtFull(t.dueAt) + '</span></div>' +
-          '<div class="kv"><span class="k">SLA</span><span class="v" style="color:' + (sla.late ? "var(--p0)" : "var(--ink2)") + '">' + sla.text + '</span></div>' +
-          '<div class="kv"><span class="k">更新时间</span><span class="v">' + rel(t.updatedAt) + '</span></div>' +
-          '<div class="kv"><span class="k">GitHub Issue</span>' + ghRow + '</div>' +
-          '<div class="actions">' + acts.join("") +
-            '<button class="btn danger sm" data-act="del" data-id="' + t.id + '"><span>删除工单</span></button>' +
-          '</div>' +
-        '</div>' +
-        '<div class="card" style="font-size:12px;color:var(--muted);line-height:1.75">' +
-          '所有修改即时保存在本机浏览器。需要多人协作时，可在「设置」里把工单推送到 GitHub Issues。' +
-        '</div>' +
-      '</aside>' +
-    '</div>';
-  }
-
-  /* ========== 视图：新建 ========== */
-  function viewNew() {
-    var prioOpts = Object.keys(PRIO).map(function (k) {
-      return '<option value="' + k + '"' + (k === "P2" ? " selected" : "") + '>' + PRIO[k].label + ' · ' + PRIO[k].sla + ' 小时内响应</option>';
-    }).join("");
-    var catOpts = CATS.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join("");
-    return '' +
-    '<a class="crumb" href="#/tickets"><span>←</span><span>返回工单列表</span></a>' +
-    '<div class="page-head"><h1>新建工单</h1><span class="desc">描述清楚复现步骤和期望结果，处理会更快</span></div>' +
-    '<form class="card" id="newForm">' +
-      '<div class="form-grid">' +
-        '<div class="field wide"><label for="nTitle">标题</label>' +
-          '<input id="nTitle" name="title" maxlength="120" placeholder="一句话说清问题，例如：判题机队列卡住，提交一直 Judging" required></div>' +
-        '<div class="field"><label for="nCat">分类</label><select id="nCat" name="category">' + catOpts + '</select></div>' +
-        '<div class="field"><label for="nPrio">优先级</label><select id="nPrio" name="priority">' + prioOpts + '</select></div>' +
-        '<div class="field"><label for="nReporter">提交人</label><input id="nReporter" name="reporter" value="' + esc(cfg.name) + '" placeholder="你的名字" required></div>' +
-        '<div class="field"><label for="nAssignee">负责人 <span class="hint">（可留空）</span></label><input id="nAssignee" name="assignee" placeholder="指定处理人"></div>' +
-        '<div class="field wide"><label for="nTags">标签 <span class="hint">（逗号分隔）</span></label><input id="nTags" name="tags" placeholder="judge, 线上故障"></div>' +
-        '<div class="field wide"><label for="nBody">问题描述</label>' +
-          '<textarea id="nBody" name="body" placeholder="发生了什么、什么时候开始、影响范围、已经试过什么…" required></textarea></div>' +
-      '</div>' +
-      '<div class="form-foot"><span style="font-size:12px;color:var(--muted)">提交后自动生成编号与 SLA 截止时间</span><span class="spacer"></span>' +
-        '<a class="btn" href="#/tickets"><span>取消</span></a>' +
-        '<button class="btn primary" type="submit"><span>提交工单</span></button></div>' +
-    '</form>';
-  }
-
-  /* ========== 视图：设置 ========== */
-  function viewSettings() {
-    var s = stats();
-    return '' +
-    '<div class="page-head"><h1>设置</h1><span class="desc">数据与同步</span></div>' +
-    '<div class="ov-grid two" style="margin-top:0">' +
-      '<div class="card"><h3>本地数据</h3>' +
-        '<div class="set-item"><div class="txt"><span class="t">署名</span><span class="d">新建工单和添加记录时的默认署名</span></div>' +
-          '<input id="cfgName" value="' + esc(cfg.name) + '" placeholder="你的名字" style="width:130px;padding:6px 9px;border:1px solid var(--line);border-radius:6px;background:#fff"></div>' +
-        '<div class="set-item"><div class="txt"><span class="t">导出备份</span><span class="d">把 ' + s.total + ' 张工单导出为 JSON 文件</span></div>' +
-          '<button class="btn sm" data-act="export"><span>导出</span></button></div>' +
-        '<div class="set-item"><div class="txt"><span class="t">导入备份</span><span class="d">按编号合并，同编号以文件内容为准</span></div>' +
-          '<label class="btn sm" style="margin:0"><span>选择文件</span><input type="file" id="importFile" accept="application/json,.json" style="display:none"></label></div>' +
-        '<div class="set-item"><div class="txt"><span class="t">载入示例数据</span><span class="d">用 6 张演示工单覆盖当前数据</span></div>' +
-          '<button class="btn sm" data-act="seed"><span>载入</span></button></div>' +
-        '<div class="set-item"><div class="txt"><span class="t">清空全部</span><span class="d">删除本机所有工单，不可恢复</span></div>' +
-          '<button class="btn sm danger" data-act="clear"><span>清空</span></button></div>' +
-      '</div>' +
-      '<div class="card"><h3>GitHub 推送 <span class="cap">可选</span></h3>' +
-        '<div class="gh-grid">' +
-          '<div class="field"><label for="ghOwner">仓库所有者</label><input id="ghOwner" value="' + esc(cfg.github.owner) + '" placeholder="zyf375"></div>' +
-          '<div class="field"><label for="ghRepo">仓库名</label><input id="ghRepo" value="' + esc(cfg.github.repo) + '" placeholder="forum-gateway"></div>' +
-          '<div class="field wide"><label for="ghToken">Personal Access Token</label>' +
-            '<input id="ghToken" type="password" value="' + esc(cfg.github.token) + '" placeholder="github_pat_…（需要 issues 写权限）" autocomplete="off"></div>' +
-        '</div>' +
-        '<div class="note">Token 只保存在本机浏览器，不会上传到任何第三方。推送会把每张工单创建/更新为一个 Issue（标题形如 <code>[TK-0001] 标题</code>），已关闭的工单会同步关闭对应 Issue。没有 Token 时也可以测试公开读取。</div>' +
-        '<div class="form-foot" style="border-top:0;padding-top:12px">' +
-          '<button class="btn sm" data-act="test-gh"><span>测试连接</span></button>' +
-          '<button class="btn sm primary" data-act="push-gh"><span>推送全部工单</span></button>' +
-          '<span class="spacer"></span><span id="ghStatus" style="font-size:12px;color:var(--muted)"></span>' +
-        '</div>' +
-      '</div>' +
-    '</div>' +
-    '<div class="card" style="margin-top:14px;font-size:12.5px;color:var(--muted);line-height:1.85">' +
-      '<h3>关于</h3>' +
-      '这是一个纯静态工单系统，托管在 GitHub Pages 上，没有后端：工单保存在浏览器 localStorage，导出 JSON 后可迁移或备份。' +
-      '需要多人实时协作时，把工单推送到 GitHub Issues 即可获得共享、可评论、可搜索的工单流；也可以在 README 里描述的方式接 Cloudflare Worker + D1 作为真正的公共后端。' +
-    '</div>';
-  }
-
-  /* ========== 路由 ========== */
-  function route(keepScroll) {
-    var hash = location.hash || "#/overview";
-    var parts = hash.replace(/^#\/?/, "").split("/");
-    var view = parts[0] || "overview";
-    var html = "";
-
-    if (view === "tickets") html = viewTickets();
-    else if (view === "new") html = viewNew();
-    else if (view === "ticket") html = viewDetail(parts[1] || "");
-    else if (view === "settings") html = viewSettings();
-    else { view = "overview"; html = viewOverview(); }
-
-    app.innerHTML = html;
-
-    var tabs = document.querySelectorAll(".tab");
-    for (var i = 0; i < tabs.length; i++) {
-      tabs[i].classList.toggle("on", tabs[i].getAttribute("data-tab") === view || (view === "ticket" && tabs[i].getAttribute("data-tab") === "tickets") || (view === "new" && tabs[i].getAttribute("data-tab") === "tickets"));
-    }
-    if (!keepScroll) window.scrollTo(0, 0);
-
-    var fs = document.getElementById("footStat");
-    if (fs) fs.textContent = db.tickets.length + " 张工单 · 最后操作 " + (db.tickets.length ? rel(Math.max.apply(null, db.tickets.map(function (t) { return t.updatedAt; }))) : "—");
-  }
-
-  /* ========== 事件 ========== */
-  document.addEventListener("click", function (e) {
-    var el = e.target.closest("[data-act]");
-    if (!el) return;
-    var act = el.getAttribute("data-act");
-
-    if (act === "fstatus") {
-      filters.status = el.getAttribute("data-val");
-      var chips = document.querySelectorAll("#chips .chip");
-      for (var i = 0; i < chips.length; i++) chips[i].classList.toggle("on", chips[i] === el);
-      refreshList();
-      return;
-    }
-    if (act === "status") {
-      var t1 = findTicket(el.getAttribute("data-id"));
-      if (!t1) return;
-      setStatus(t1, el.getAttribute("data-val"), myName());
-      toast("状态已更新");
-      route();
-      return;
-    }
-    if (act === "del") {
-      var id = el.getAttribute("data-id");
-      var t2 = findTicket(id);
-      if (!t2) return;
-      if (!confirm("确定删除 " + id + "？删除后无法恢复。")) return;
-      db.tickets = db.tickets.filter(function (x) { return x.id !== id; });
-      save();
-      toast("已删除 " + id);
-      location.hash = "#/tickets";
-      route();
-      return;
-    }
-    if (act === "export") {
-      var blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), seq: db.seq, tickets: db.tickets }, null, 2)], { type: "application/json" });
-      var a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "tickets-" + new Date().toISOString().slice(0, 10) + ".json";
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
-      toast("已导出 JSON");
-      return;
-    }
-    if (act === "seed") {
-      if (!confirm("用示例数据覆盖当前全部工单？")) return;
-      seed(); toast("已载入示例数据"); route();
-      return;
-    }
-    if (act === "clear") {
-      if (!confirm("清空本机全部工单？此操作不可恢复。")) return;
-      db.tickets = []; db.seq = 0; save(); toast("已清空"); route();
-      return;
-    }
-    if (act === "test-gh") {
-      readGhCfg();
-      var st = document.getElementById("ghStatus");
-      if (st) st.textContent = "连接中…";
-      gh("/repos/" + cfg.github.owner + "/" + cfg.github.repo).then(function (r) {
-        if (st) st.textContent = "已连接：" + r.full_name + " · 公开 Issue " + (r.open_issues_count || 0) + " 个";
-        toast("连接成功");
-      }).catch(function (err) {
-        if (st) st.textContent = "失败：" + err.message;
-        toast("连接失败：" + err.message, true);
-      });
-      return;
-    }
-    if (act === "push-gh") {
-      readGhCfg();
-      var st2 = document.getElementById("ghStatus");
-      if (!cfg.github.token) { toast("请先填写 Token", true); return; }
-      var btn = el; btn.disabled = true;
-      var list = db.tickets.slice();
-      var i2 = 0;
-      function next() {
-        if (i2 >= list.length) {
-          btn.disabled = false;
-          if (st2) st2.textContent = "已推送 " + list.length + " 张工单";
-          toast("推送完成");
-          save(); route();
-          return;
-        }
-        var t = list[i2++];
-        if (st2) st2.textContent = "推送中 " + i2 + "/" + list.length + " · " + t.id;
-        pushOne(t).then(next).catch(function (err) {
-          btn.disabled = false;
-          toast(t.id + " 推送失败：" + err.message, true);
-          if (st2) st2.textContent = "中断于 " + t.id;
-        });
-      }
-      next();
-      return;
-    }
+  ['pointerenter', 'touchstart', 'focusin'].forEach(function (ev) {
+    document.addEventListener(ev, stopAuto, { passive: true });
   });
 
-  document.addEventListener("change", function (e) {
-    var el = e.target;
-    if (el.id === "fPrio") { filters.prio = el.value; refreshList(); }
-    else if (el.id === "fCat") { filters.cat = el.value; refreshList(); }
-    else if (el.id === "fSort") { filters.sort = el.value; refreshList(); }
-    else if (el.id === "prioSel") {
-      var t = findTicket(el.getAttribute("data-id"));
-      if (t) { setPriority(t, el.value, myName()); toast("优先级已更新"); route(); }
+  function setOnline(url, when, bk) {
+    target = url ? url.replace(/\/+$/, '') + '/tickets/' : '';
+    dot.className = 'dot on';
+    stateText.textContent = '论坛在线';
+    title.textContent = '工单中心已就绪';
+    sub.textContent = '工单和论坛用同一个数据库，登录后即可提单、处理、回复。';
+    if (target) {
+      addrBox.hidden = false;
+      addr.textContent = target;
+      go.href = target;
+      go.setAttribute('aria-disabled', 'false');
+      go.textContent = '进入工单中心 →';
     }
-    else if (el.id === "assignInput") {
-      var t2 = findTicket(el.getAttribute("data-id"));
-      if (t2) { setAssignee(t2, el.value.trim(), myName()); toast("负责人已更新"); route(); }
+    if (bk) { backup.hidden = false; backup.href = bk; }
+    if (when) updated.textContent = '最后更新 ' + when;
+    if (auto && target) {
+      var left = 3;
+      stateText.textContent = '论坛在线 · ' + left + ' 秒后自动进入';
+      (function tick() {
+        timer = setTimeout(function () {
+          if (paused) return;
+          left -= 1;
+          if (left > 0) {
+            stateText.textContent = '论坛在线 · ' + left + ' 秒后自动进入';
+            tick();
+          } else {
+            location.href = target;
+          }
+        }, 1000);
+      })();
     }
-    else if (el.id === "importFile") {
-      var f = el.files && el.files[0];
-      if (!f) return;
-      var reader = new FileReader();
-      reader.onload = function () {
-        try {
-          var data = JSON.parse(String(reader.result));
-          var arr = Array.isArray(data) ? data : (data.tickets || []);
-          if (!Array.isArray(arr)) throw new Error("文件里没有 tickets 数组");
-          var map = {};
-          db.tickets.forEach(function (x) { map[x.id] = x; });
-          arr.forEach(function (x) {
-            if (!x || !x.id) return;
-            var nt = normalizeTicket(x);
-            if (!nt) return;
-            map[nt.id] = nt;
-            if (nt.num && nt.num > db.seq) db.seq = nt.num;
-          });
-          db.tickets = Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return b.createdAt - a.createdAt; });
-          save(); toast("已导入 " + arr.length + " 张工单"); route();
-        } catch (err) {
-          toast("导入失败：" + err.message, true);
-        }
-      };
-      reader.readAsText(f);
-      el.value = "";
-    }
-  });
-
-  document.addEventListener("input", function (e) {
-    if (e.target.id === "q") { filters.q = e.target.value; refreshList(); }
-    if (e.target.id === "cfgName") { cfg.name = e.target.value; saveCfg(); }
-  });
-
-  document.addEventListener("submit", function (e) {
-    var form = e.target;
-    if (form.id === "newForm") {
-      e.preventDefault();
-      var f = form;
-      var tags = (f.tags.value || "").split(/[,，\s]+/).filter(Boolean).slice(0, 5);
-      var t = createTicket({
-        title: f.title.value.trim(),
-        body: f.body.value.trim(),
-        category: f.category.value,
-        priority: f.priority.value,
-        reporter: f.reporter.value.trim() || "匿名",
-        assignee: f.assignee.value.trim(),
-        tags: tags
-      });
-      toast("已创建 " + t.id);
-      location.hash = "#/ticket/" + t.id;
-      return;
-    }
-    if (form.id === "commentForm") {
-      e.preventDefault();
-      var t2 = findTicket(form.getAttribute("data-id"));
-      if (!t2) return;
-      var text = form.text.value.trim();
-      if (!text) return;
-      t2.log.push({ at: Date.now(), type: "comment", author: form.author.value.trim() || myName(), text: text });
-      t2.updatedAt = Date.now();
-      save();
-      toast("已添加记录");
-      route(true);
-    }
-  });
-
-  /* ========== GitHub ========== */
-  function readGhCfg() {
-    var o = document.getElementById("ghOwner"), r = document.getElementById("ghRepo"), tk = document.getElementById("ghToken");
-    if (o) cfg.github.owner = o.value.trim();
-    if (r) cfg.github.repo = r.value.trim();
-    if (tk) cfg.github.token = tk.value.trim();
-    saveCfg();
   }
-  function gh(path, method, body) {
-    var opt = {
-      method: method || "GET",
-      headers: { "Accept": "application/vnd.github+json" }
-    };
-    if (cfg.github.token) opt.headers["Authorization"] = "Bearer " + cfg.github.token;
-    if (body) { opt.headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(body); }
-    return fetch("https://api.github.com" + path, opt).then(function (res) {
-      return res.text().then(function (txt) {
-        var data = null;
-        try { data = txt ? JSON.parse(txt) : null; } catch (e) {}
-        if (!res.ok) {
-          var msg = (data && data.message) ? data.message : ("HTTP " + res.status);
-          throw new Error(msg);
-        }
-        return data;
-      });
+
+  function setOffline(when, bk, url) {
+    dot.className = 'dot off';
+    stateText.textContent = '论坛当前未开放';
+    title.textContent = '现在进不去工单中心';
+    sub.textContent = '工单系统在论坛后端里运行，论坛关门时无法访问。每日 21:00–23:00 开放。';
+    tip.classList.add('show');
+    if (url) {
+      // 隧道可能刚起、latest.json 还没刷新，仍给一个手动入口
+      target = url.replace(/\/+$/, '') + '/tickets/';
+      addrBox.hidden = false;
+      addr.textContent = target;
+      go.href = target;
+      go.setAttribute('aria-disabled', 'false');
+      go.textContent = '仍要尝试进入 →';
+    }
+    if (bk) { backup.hidden = false; backup.href = bk; }
+    if (when) updated.textContent = '最后更新 ' + when;
+  }
+
+  fetch('../latest.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (d) {
+      var when = d.updated ? String(d.updated) : '';
+      if (d.open && d.url) setOnline(d.url, when, d.backup);
+      else setOffline(when, d.backup, d.url);
+    })
+    .catch(function () {
+      dot.className = 'dot off';
+      stateText.textContent = '读不到 latest.json';
+      title.textContent = '入口状态未知';
+      sub.textContent = '没法确认今天的论坛地址。可以返回入口页重试，或直接打开论坛地址后手动加 /tickets/。';
+      tip.classList.add('show');
     });
-  }
-  function ticketMarkdown(t) {
-    var lines = [];
-    lines.push("**工单编号**：" + t.id);
-    lines.push("**分类**：" + t.category + "　**优先级**：" + PRIO[t.priority].label + "　**状态**：" + STATUS[t.status].label);
-    lines.push("**提交人**：" + t.reporter + "　**负责人**：" + (t.assignee || "未分配"));
-    lines.push("**创建时间**：" + fmtFull(t.createdAt) + "　**SLA 截止**：" + fmtFull(t.dueAt));
-    lines.push("");
-    lines.push("### 问题描述");
-    lines.push(t.body || "（无）");
-    var comments = (t.log || []).filter(function (e) { return e.type === "comment"; });
-    if (comments.length) {
-      lines.push("");
-      lines.push("### 处理记录");
-      comments.forEach(function (c) {
-        lines.push("- **" + c.author + "**（" + fmtFull(c.at) + "）：" + c.text.replace(/\n/g, " "));
-      });
-    }
-    lines.push("");
-    lines.push("---");
-    lines.push("*由工单中心自动同步 · " + fmtFull(Date.now()) + "*");
-    return lines.join("\n");
-  }
-  function pushOne(t) {
-    var body = ticketMarkdown(t);
-    var state = t.status === "closed" ? "closed" : "open";
-    if (t.issue && t.issue.number) {
-      return gh("/repos/" + cfg.github.owner + "/" + cfg.github.repo + "/issues/" + t.issue.number, "PATCH", {
-        title: "[" + t.id + "] " + t.title,
-        body: body,
-        state: state
-      }).then(function (r) {
-        t.issue.url = r.html_url;
-        save();
-        return r;
-      });
-    }
-    return gh("/repos/" + cfg.github.owner + "/" + cfg.github.repo + "/issues", "POST", {
-      title: "[" + t.id + "] " + t.title,
-      body: body
-    }).then(function (r) {
-      t.issue = { number: r.number, url: r.html_url };
-      save();
-      return r;
-    });
-  }
 
-  /* ========== 启动 ========== */
-  load();
-  if (!db.tickets.length) seed();
-  if (!location.hash) location.hash = "#/overview";
-  window.addEventListener("hashchange", route);
-  route();
+  copyBtn.addEventListener('click', function () {
+    var text = addr.textContent;
+    if (navigator.clipboard) navigator.clipboard.writeText(text);
+    copyBtn.textContent = '已复制';
+    setTimeout(function () { copyBtn.textContent = '复制'; }, 1200);
+  });
 })();
 </script>
 </body>
